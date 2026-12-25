@@ -2,7 +2,7 @@
 
 - Soldiers and their run and walk motion: Microsoft Rocketbox Avatar Library (Military_Male_03), changed: recoloured, simplified, re-posed. MIT licence, below.
 - Sky: "Spruit Sunrise", Poly Haven, CC0 (public domain).
-- Guns, map, surfaces and baked light: made for this game.
+- Guns, map, surfaces, baked light and all sounds: made for this game.
 
 MIT License
 
