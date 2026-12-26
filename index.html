@@ -82,11 +82,11 @@ const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2
 const stamp=()=>Date.now().toString(36).slice(-8).padStart(8,'0')+uid().slice(0,2);
 const text2=(e,s)=>{if(e.textContent!==s)e.textContent=s},text=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s},now=()=>performance.now();
 const GOAL=75,TEAM=["Orange","Blue"],GUNS=[
-{n:'Rifle',mag:30,gap:98,dmg:20,head:1.6,pel:1,spread:.02,aim:.0035,zoom:1.4,load:1900,kick:.0125,side:.0045,auto:1,far:42,run:5.5,sight:.118,snd:[.14,2600,.36],tip:-.72},
-{n:'SMG',mag:34,gap:68,dmg:15,head:1.4,pel:1,spread:.03,aim:.011,zoom:1.22,load:1600,kick:.0085,side:.006,auto:1,far:17,run:6.1,sight:.118,snd:[.1,3300,.28],tip:-.5},
-{n:'Shotgun',mag:7,gap:780,dmg:14,head:1.2,pel:8,spread:.062,aim:.042,zoom:1.15,load:2200,kick:.05,side:.01,far:11,run:5.7,sight:.075,snd:[.34,1500,.6],tip:-.6},
-{n:'Sniper',mag:5,gap:1200,dmg:90,head:2,pel:1,spread:.08,aim:0,zoom:4,load:2500,kick:.055,side:.006,far:99,run:5.1,sight:.1,scope:1,snd:[.45,1900,.66],tip:-1.02},
-{n:'Pistol',mag:14,gap:130,dmg:29,head:1.7,pel:1,spread:.018,aim:.005,zoom:1.2,load:1200,kick:.021,side:.005,far:22,run:6.2,sight:.07,snd:[.12,2900,.34],tip:-.32}];
+{n:'Rifle',mag:30,gap:98,dmg:20,head:1.6,pel:1,spread:.02,aim:.0035,zoom:1.4,load:1900,kick:.0125,side:.0045,wave:.55,auto:1,far:42,run:5.5,sight:.118,snd:[.14,2600,.36],tip:-.72},
+{n:'SMG',mag:34,gap:68,dmg:15,head:1.4,pel:1,spread:.03,aim:.011,zoom:1.22,load:1600,kick:.0085,side:.006,wave:.85,auto:1,far:17,run:6.1,sight:.118,snd:[.1,3300,.28],tip:-.5},
+{n:'Shotgun',mag:7,gap:780,dmg:14,head:1.2,pel:8,spread:.062,aim:.042,zoom:1.15,load:2200,kick:.05,side:.01,wave:1.9,far:11,run:5.7,sight:.075,snd:[.34,1500,.6],tip:-.6},
+{n:'Sniper',mag:5,gap:1200,dmg:90,head:2,pel:1,spread:.08,aim:0,zoom:4,load:2500,kick:.055,side:.006,wave:1.9,far:99,run:5.1,sight:.1,scope:1,snd:[.45,1900,.66],tip:-1.02},
+{n:'Pistol',mag:14,gap:130,dmg:29,head:1.7,pel:1,spread:.018,aim:.005,zoom:1.2,load:1200,kick:.021,side:.005,wave:1.2,far:22,run:6.2,sight:.07,snd:[.12,2900,.34],tip:-.32}];
 
 /* ---------- map: half of it is listed, the other half is its mirror, so no side is better ---------- */
 const HX=30,HZ=46,SOL=[],box=(x,z,w,d,h,k,y=0)=>SOL.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:y,y1:y+h,k});
@@ -236,7 +236,7 @@ function spot(who,start){const t=now(),D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),home
  const m=foes.length?{x:foes.reduce((a,q)=>a+q.x,0)/foes.length,z:foes.reduce((a,q)=>a+q.z,0)/foes.length}:{x:0,z:0},w=Math.hypot(m.x-n.x,m.z-n.z)||1;let yaw=0,best=-1e9;
  for(let i=0;i<16;i++){const a=i*Math.PI/8,d={x:-Math.sin(a),y:0,z:-Math.cos(a)},v=wallAt({x:n.x,y:1.5,z:n.z},d,16)+7*(d.x*(m.x-n.x)+d.z*(m.z-n.z))/w;if(v>best){best=v;yaw=a}}
  return{x:n.x,z:n.z,yaw}}
-function spawn(start){const s=spot(me,start);Object.assign(me,{x:s.x+rnd(1)-.5,y:0,z:s.z+rnd(1)-.5,vy:0,hp:100,dead:0,yaw:s.yaw,pitch:0,mag:GUNS.map(g=>g.mag),inv:now()+2000,q:0,nades:2,vx:0,vz:0});taken={};loadT=0;aim=false;slideT=0;heat=rec=0;if(!document.body.classList.contains('mouse'))wantAim=false;me.life++}
+function spawn(start){const s=spot(me,start);Object.assign(me,{x:s.x+rnd(1)-.5,y:0,z:s.z+rnd(1)-.5,vy:0,hp:100,dead:0,yaw:s.yaw,pitch:0,mag:GUNS.map(g=>g.mag),inv:now()+2000,q:0,nades:2,vx:0,vz:0});taken={};loadT=0;aim=false;slideT=0;heat=rec=pend=pendY=recY=0;wasP=0;wasY=me.yaw;if(!document.body.classList.contains('mouse'))wantAim=false;me.life++}
 function newRound(r,m=match){round=r;match=m;me.kb={};me.dl={};kbSeen={};bk={};bt=[0,0];bd={};top2=[0,0];streak=0;uav=0;ended=0;spots=[];for(const p of P.values()){if(p.bot)reviveBot(p,true)}spawn(true);intro()}
 const shownCss={};function css(id,k,v){if(shownCss[id+k]!==v){shownCss[id+k]=v;$(id).style[k]=v}}
 function hurt(d,from,fid){if(me.dead||ended||now()<me.inv)return;me.hp-=d;me.hurtAt=now();play('hurt',Math.min(.6,.3+d*.006));if(from){const a=Math.atan2(me.x-from.x,me.z-from.z)-me.yaw;$('dir').style.transform=`rotate(${-a}rad)`;$('dir').style.opacity=1;setTimeout(()=>$('dir').style.opacity=0,700)}
@@ -258,12 +258,17 @@ function shootAt(o,d){let best=wallAt(o,d,95),hit=null;for(const p of P.values()
 // tell whoever owns that player how much damage I've done to them
 function deal(p,n,head,how){n=Math.round(n);if(n<1)return;wasHead[p.id]=how||(head?'Headshot':'');if(p.bot)lastBot=p.id;if(p.bot&&host()===me.id)botHurt(p,n,me.id);else{const q=me.dl[p.id];me.dl[p.id]=q&&q[0]===p.life?[p.life,q[1]+n]:[p.life,n]}
  const t=now();dealt=t-dealtT<900?dealt+n:n;dealtT=t;$('dmg').textContent=dealt;$('dmg').style.color=head?'#ffc54a':'';$('dmg').style.opacity=1;$('hit').className=head?'head':'';$('hit').style.opacity=1;if(!play(head?'head':'hit',head?.42:.34))beep(head?1500:1100,.035,.09);setTimeout(()=>$('hit').style.opacity=0,130)}
-function fire(){const g=GUNS[me.w],t=now();if(me.dead||ended||t<introT||loadT||t<nextShot||t<swapT)return;if(!me.mag[me.w]){play('dry',.35);return reload()}nextShot=t+g.gap;lastShot=t;me.mag[me.w]--;me.shots++;me.inv=0;bang(me.w,1);flash.visible=true;flash.rotation.z=rnd(6);setTimeout(()=>flash.visible=false,42);if(me.w!==2&&me.w!==3)shell();
- const o={x:me.x,y:me.y+me.h,z:me.z},sp=(aim?g.aim:g.spread*(me.q?.65:1)*(1+Math.hypot(me.vx,me.vz)*.07))*(1+heat*(aim?.5:1))*(me.ground?1:2);const sum=new Map();
+// how steady the gun is right now: standing, crouched or aiming calms it; running, sliding and jumping make it kick and spread more
+let burst=0,burstW=-1,pendY=0,recY=0,wasP=0,wasY=0;
+function steady(g){const mv=Math.min(1.45,Math.hypot(me.vx,me.vz)/g.run),sl=now()<slideT,low=me.q&&!sl,air=!me.ground;
+ return{kick:(aim?.75:1)*(low?.8:1)*(1+mv*(aim?.3:.42))*(air?1.4:1),spread:aim?g.aim*(1+mv*1.2)+(g.scope?mv*.008:0)+(air?.03:0):g.spread*(low?.65:1)*(1+mv*.55)*(air?2:1)}}
+function fire(){const g=GUNS[me.w],t=now();if(me.dead||ended||t<introT||loadT||t<nextShot||t<swapT)return;if(!me.mag[me.w]){play('dry',.35);return reload()}burst=t-lastShot>g.gap+170||burstW!==me.w?0:burst+1;burstW=me.w;nextShot=t+g.gap;lastShot=t;me.mag[me.w]--;me.shots++;me.inv=0;bang(me.w,1);flash.visible=true;flash.rotation.z=rnd(6);setTimeout(()=>flash.visible=false,42);if(me.w!==2&&me.w!==3)shell();
+ const o={x:me.x,y:me.y+me.h,z:me.z},st=steady(g),sp=st.spread*(1+heat*(aim?.5:1));const sum=new Map();
  for(let i=0;i<g.pel;i++){const a=rnd(6.283),r=Math.sqrt(rnd(1))*sp,y=me.yaw+Math.cos(a)*r,p=me.pitch+Math.sin(a)*r,d={x:-Math.sin(y)*Math.cos(p),y:Math.sin(p),z:-Math.cos(y)*Math.cos(p)},h=shootAt(o,d),e={x:o.x+d.x*h.t,y:o.y+d.y*h.t,z:o.z+d.z*h.t},off=aim?0:.18;
   if(i<3)tracer({x:o.x+Math.cos(me.yaw)*off+d.x,y:o.y-(aim?.06:.14)+d.y,z:o.z-Math.sin(me.yaw)*off+d.z},e);if(h.hit){const f=h.t>g.far?.6:1,q=sum.get(h.hit.p)||[0,false];sum.set(h.hit.p,[q[0]+g.dmg*f*(h.hit.head?g.head:1),q[1]||h.hit.head])}else{puff(e);hole(e);if(i<2)chip(e,.36)}}
  for(const[p,[d,h]]of sum)deal(p,d,h);
- heat=Math.min(1.6,heat+(g.auto?.16:.4));pend+=g.kick*(aim?.75:1)*(me.q?.8:1);me.yaw+=(rnd(2)-1+Math.sin(me.shots*.7)*.6)*g.side;kickY=1;if(!me.mag[me.w])reload()}
+ heat=Math.min(1.6,heat+(g.auto?.16:.4));{// each gun climbs, then weaves side to side in its own pattern, so it can be learned and held down
+  const up=!g.auto?1:burst<1?.85:burst<8?1.1:.7;pend+=g.kick*up*st.kick;pendY+=(Math.sin(burst*g.wave+(g.auto?0:me.shots))*1.1+(rnd(2)-1)*.4)*g.side*st.kick}kickY=Math.min(1.7,st.kick/(aim?.75:1));if(!me.mag[me.w])reload()}
 // the shot goes off on the press itself, not on the next drawn frame
 function shootNow(){semi=true;if(playing&&$('pause').hidden&&now()>=nextShot){semi=false;fire()}}
 function melee(){const t=now();if(me.dead||ended||t<introT||t<meleeT)return;meleeT=t+750;loadT=0;nextShot=Math.max(nextShot,t+420);say('swing',.35,null,[1200,.12,.25]);let best=null,bd2=2.4;for(const p of P.values()){if(p.dead||p.team===me.team||!p.mesh)continue;const dx=p.x-me.x,dz=p.z-me.z,d=Math.hypot(dx,dz),a=Math.atan2(-dx,-dz)-me.yaw;if(d<bd2&&Math.abs(p.y-me.y)<1.5&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.8&&see(me,p)){best=p;bd2=d}}if(best){me.inv=0;deal(best,100,false,'Melee');say('smack',.7,null,[300,.15,.6])}}
@@ -562,8 +567,12 @@ function tick(t,dt){const g=GUNS[me.w];
  aim=wantAim&&!loadT&&!me.dead&&!ended&&t>swapT&&t>meleeT-250;for(let i=NADES.length-1;i>=0;i--){const n=NADES[i];nadeStep(n,dt);if(n.life<=0){NADES.splice(i,1);boom(n)}}
  let mx=stick.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),mz=stick.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const l=Math.max(1,Math.hypot(mx,mz)),slide=t<slideT;
  if(t<introT)mx=mz=0;
- const go=t>=introT&&(keys.shift||stick.y<-.93)&&mz<-.5&&!aim&&fireHeld===false&&!me.dead;if(go&&me.q&&!slide&&keys.shift)me.q=0;sprint=go&&!me.q;const sp=(sprint?g.run*1.4:me.q?2.9:aim?g.run*.55:g.run)/l;mx*=sp;mz*=sp;
- if(pend){const k=pend*Math.min(1,dt*26);pend=Math.abs(pend-k)<1e-5?0:pend-k;me.pitch=clamp(me.pitch+k,-1.4,1.4);rec=Math.min(.25,rec+k)}else if(rec&&t-lastShot>130){const k=rec*Math.min(1,dt*7);rec=rec-k<1e-4?0:rec-k;me.pitch-=k}
+ const go=t>=introT&&(keys.shift||stick.y<-.93)&&mz<-.5&&!aim&&fireHeld===false&&t-lastShot>Math.max(320,GUNS[me.w].gap*.75)&&!me.dead;if(go&&me.q&&!slide&&keys.shift)me.q=0;sprint=go&&!me.q;const sp=(sprint?g.run*1.4:me.q?2.9:aim?g.run*.55:g.run)/l;mx*=sp;mz*=sp;
+ // recoil: pushed in over a few frames, then eased back. Whatever the player already pulled back is not taken off twice
+ {const dp=me.pitch-wasP,dy=me.yaw-wasY;if(dp<0)rec=Math.max(0,rec+dp);if(dy*recY<0)recY=Math.abs(dy)>=Math.abs(recY)?0:recY+dy}
+ if(pend||pendY){const e=Math.min(1,dt*26),k=pend*e,j=pendY*e;pend=Math.abs(pend-k)<1e-5?0:pend-k;pendY=Math.abs(pendY-j)<1e-5?0:pendY-j;const p0=me.pitch;me.pitch=clamp(me.pitch+k,-1.4,1.4);rec=Math.min(.6,rec+me.pitch-p0);me.yaw+=j;recY+=j}
+ if((rec||recY)&&t-lastShot>130){const e=Math.min(1,dt*7),k=rec*e,j=recY*e;rec=rec-k<1e-4?0:rec-k;me.pitch-=k;recY=Math.abs(recY-j)<1e-4?0:recY-j;me.yaw-=j}
+ wasP=me.pitch;wasY=me.yaw;
  heat=Math.max(0,heat-dt*(t-lastShot>150?4:.6));
  if(!me.dead&&!ended){const c=Math.cos(me.yaw),s=Math.sin(me.yaw),k=1-Math.exp(-dt*(slide?1.1:me.ground?14:3.5));me.vx+=(mx*c+mz*s-me.vx)*k;me.vz+=(mz*c-mx*s-me.vz)*k;const a0=!me.ground,v0=me.vy;move(me,me.vx,me.vz,dt);feet(dt,a0,v0,slide)}else me.vx=me.vz=0;
  eye=me.ground&&Math.abs(me.y-eye)<.5?eye+(me.y-eye)*(1-Math.exp(-dt*18)):me.y;me.h+=((me.dead?.5:me.q?1.05:1.6)-me.h)*(1-Math.exp(-dt*(slide?16:12)));
@@ -596,10 +605,10 @@ function tick(t,dt){const g=GUNS[me.w];
  const tb=!!keys.tab&&!ended;$('tab').hidden=!tb;if(tb)$('tab').replaceChildren(board());
  const sl=me.w+'/'+me.nades;if($('slots').dataset.v!==sl){$('slots').dataset.v=sl;$('slots').replaceChildren(...GUNS.map((q,i)=>{const c=document.createElement(i===me.w?'b':'span');c.textContent=(i===me.w?(i+1)+' '+q.n:i+1)+'  ';return c}),document.createTextNode(me.nades+(me.nades===1?' grenade':' grenades')))}
  }text('ammo',loadT?'Reloading':me.mag[me.w]+' / '+g.mag);text('gun',g.n);css('hpb','transform',`scaleX(${(me.hp/100).toFixed(2)})`);css('hpb','background',me.hp<35?'#ff3b30':'');$('scope').hidden=!sc;$('dot').hidden=!aim||!!g.scope||!!me.dead;$('bA').classList.toggle('on',wantAim);$('bC').classList.toggle('on',!!me.q);
- const gap=4+g.spread*(me.q?.65:1)*(1+heat)*230+goV*1.1+(me.ground?0:9),cr=$('cross');cr.hidden=aim||sprint||!!me.dead;const gp=Math.round(gap),cc=on?'#ff3b30':'';if(gp!==crossG||cc!==crossC){crossG=gp;crossC=cc;[[-1,-gp-9,2,9],[-1,gp,2,9],[-gp-9,-1,9,2],[gp,-1,9,2]].forEach(([x,y,w,h],i)=>{cr.children[i].style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${cc}`})}
+ const gap=4+steady(g).spread*(1+heat)*260,cr=$('cross');cr.hidden=aim||sprint||!!me.dead;const gp=Math.round(gap),cc=on?'#ff3b30':'';if(gp!==crossG||cc!==crossC){crossG=gp;crossC=cc;[[-1,-gp-9,2,9],[-1,gp,2,9],[-gp-9,-1,9,2],[gp,-1,9,2]].forEach(([x,y,w,h],i)=>{cr.children[i].style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${cc}`})}
  // radar: others show when they shoot, or after three in a row
  if(t>radT){radT=t+30;const S=92,z=RZ;rad.clearRect(0,0,184,184);rad.save();rad.beginPath();rad.arc(S,S,90,0,7);rad.fillStyle='#17202bb0';rad.fill();rad.clip();rad.translate(S,S);rad.rotate(me.yaw);rad.drawImage(chart,(-HX-me.x)*z,(-HZ-me.z)*z);for(const p of P.values())if(!p.dead&&(p.team===me.team||t<uav||t-(p.shotAt||-9e9)<1600)&&(rad.fillStyle=p.team===me.team?'#7dff9a':'#ff3b30')){rad.beginPath();rad.arc((p.x-me.x)*z,(p.z-me.z)*z,7,0,7);rad.fill()}rad.restore();rad.fillStyle='#ffc54a';rad.beginPath();rad.moveTo(S,S-10);rad.lineTo(S+7,S+8);rad.lineTo(S-7,S+8);rad.fill()}
  if(t-sent>(Net.rate||66)){sent=t;Net.send()}}
-window.yard={get prog(){return prog},level,gain,hurt,setLoad(v){loadT=v},settle:0,spot,get au(){return{ac,snd,out,ear,snd0,voices}},CLIPS,play,get info(){return HI.info},HI,scene,cam,ready,R3,NADES,get aim(){return aim},get sprint(){return sprint},get fps(){return fpsN},get dpr(){return dpr},me,P,SPAWN,NODES,route,Net,score,spawn,wallAt,free,host,totals,see,get match(){return match},get turned(){return turned},get round(){return round},get humans(){return humans},get ended(){return ended}};
+window.yard={get prog(){return prog},level,gain,hurt,setLoad(v){loadT=v},settle:0,spot,get au(){return{ac,snd,out,ear,snd0,voices}},CLIPS,play,get info(){return HI.info},HI,scene,cam,ready,R3,NADES,get aim(){return aim},steady(){return steady(GUNS[me.w])},GUNS,shootNow,get sprint(){return sprint},get fps(){return fpsN},get dpr(){return dpr},me,P,SPAWN,NODES,route,Net,score,spawn,wallAt,free,host,totals,see,get match(){return match},get turned(){return turned},get round(){return round},get humans(){return humans},get ended(){return ended}};
 R3.compile(scene,cam);frame();
 }</script></body></html>
