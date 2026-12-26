@@ -424,9 +424,11 @@ function reloadNoise(p,t){const G=GUNS[p.w],k=p.load>t&&!p.dead?1-(p.load-t)/loa
 function reload(){if(loadT||me.kn||me.dead||me.mag[me.w]===MY[me.w].mag)return;me.dry=!me.mag[me.w];loadT=now()+MY[me.w].load;const w=me.w,l=loadT,L=MY[w].load,on=(k,n,v)=>setTimeout(()=>{if(loadT===l&&!me.dead)play(n,v)},L*k);if(!snd){thud(3000,.05,.12);setTimeout(()=>{if(loadT===l)thud(2200,.07,.16)},L*.55)}else if(w===2){for(let i=0;i<5;i++)on(.12+i*.14,'shellin',.4);on(.8,'pump',.5)}else{on(.14,'out'+w,.45);on(.52,'in'+w,.5);if(w===3)on(.70,'turn',.45);else if(me.dry)on(.76,'rack'+w,.45)}}
 function swap(i){if(plainGun()||me.dead)return;const C=carry();if(co()&&i!==undefined&&!$('shop').hidden)return void buy(i);i=C[i]??C[(C.indexOf(me.w)+1)%C.length];if(i===me.w)return;me.w=i;loadT=0;swapT=now()+280;heat=0;say('swap',.4,null,[2600,.05,.1])}
 function duck(){if(me.dead)return;if(!me.q&&sprint&&me.ground&&now()>slideOk){slideT=now()+650;slideOk=now()+1400;const l=Math.hypot(me.vx,me.vz)||1;me.vx*=9.6/l;me.vz*=9.6/l;say('slide',.45,null,[900,.35,.2])}me.q=me.q?0:1}
-function move(p,vx,vz,dt){const hitB=(x,z)=>SOL.find(b=>over(b,x,z,.34)&&b.y1>p.y+.02&&b.y0<p.y+1.75);
- for(const[ax,v]of[['x',vx],['z',vz]]){const o=p[ax];p[ax]+=v*dt;const b=hitB(p.x,p.z);if(b){if(b.y1-p.y<=.35&&p.vy<=0)p.y=b.y1;else p[ax]=o}}
- p.vy-=20*dt;let y=p.y+p.vy*dt,g=0;for(const b of SOL)if(over(b,p.x,p.z,.33)){if(b.y1<=p.y+.02)g=Math.max(g,b.y1);else if(p.vy>0&&b.y0>=p.y+1.7&&y+1.75>b.y0){y=p.y;p.vy=0}}if(y<=g){y=g;p.vy=0}p.y=y;p.ground=y===g}
+// nobody gets on top of a roof or a stack: anything taller than TOP is solid all the way up
+const TOP=3.4;
+function move(p,vx,vz,dt){const hitB=(x,z)=>SOL.find(b=>over(b,x,z,.34)&&(b.y1>TOP||b.y1>p.y+.02)&&b.y0<p.y+1.75);
+ for(const[ax,v]of[['x',vx],['z',vz]]){const o=p[ax];p[ax]+=v*dt;const b=hitB(p.x,p.z);if(b){if(b.y1<=TOP&&b.y1-p.y<=.35&&p.vy<=0&&!SOL.some(c=>c.y0>=b.y1&&c.y0<b.y1+1.75&&over(c,p.x,p.z,.34)))p.y=b.y1;else p[ax]=o}}
+ p.vy-=20*dt;let y=p.y+p.vy*dt,g=0;for(const b of SOL)if(over(b,p.x,p.z,.33)){if(b.y1<=p.y+.02)g=Math.max(g,b.y1);else if(p.vy>0&&b.y0>=p.y+1&&y+1.75>b.y0){y=p.y;p.vy=0}}if(y<=g){y=g;p.vy=0}p.y=y;p.ground=y===g}
 
 const hushed=()=>!!MY[me.w].hush,hushedBy=p=>p.fit?.[1]===1;
 /* ---------- survival: everyone together against waves of the infected. The host's phone runs them; each phone keeps its own points and upgrades ---------- */
@@ -611,7 +613,7 @@ addEventListener('keydown',e=>{if(!playing||e.target===$('nick'))return;const k=
  if(k===' ')jump();if(k==='r')reload();if(k==='q')swap();if(k==='c')duck();if(k==='g')throwNade();if(k==='x')strike();if(k==='v')melee();if(k==='f')isFull()?(document.exitFullscreen||document.webkitExitFullscreen)?.call(document):wide();const n=/^Digit([1-9])$/.exec(e.code);if(n)swap(n[1]-1);if(k==='escape')pause(true)});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fireHeld=false});
 let mant=null;
 // pull yourself up onto anything up to about head height, or vault a low wall
-function climb(){if(mant||me.dead||ended||now()<introT)return false;const dx=-Math.sin(me.yaw),dz=-Math.cos(me.yaw),at=(x,z,q)=>SOL.filter(b=>over(b,x,z,q));let top=-1,far=0;for(const q of[.45,.65,.85]){for(const b of at(me.x+dx*q,me.z+dz*q,.02))if(b.y0<me.y+1.5&&b.k!=='edge')top=Math.max(top,b.y1);if(top-me.y>.5){far=q+.25;break}}const h=top-me.y;if(h<.5||h>2.25)return false;
+function climb(){if(mant||me.dead||ended||now()<introT)return false;const dx=-Math.sin(me.yaw),dz=-Math.cos(me.yaw),at=(x,z,q)=>SOL.filter(b=>over(b,x,z,q));let top=-1,far=0;for(const q of[.45,.65,.85]){for(const b of at(me.x+dx*q,me.z+dz*q,.02))if(b.y0<me.y+1.5&&b.k!=='edge')top=Math.max(top,b.y1);if(top-me.y>.5){far=q+.25;break}}const h=top-me.y;if(h<.5||h>2.25||top>TOP)return false;
  const X=me.x+dx*far,Z2=me.z+dz*far,busy=(x,z,a,b,q)=>at(x,z,q).some(k=>k.y1>a&&k.y0<b);if(Math.abs(X)>HX-.4||Math.abs(Z2)>HZ-.4||busy(X,Z2,top+.03,top+1.75,.34)||busy(me.x,me.z,me.y+1.7,top+1.75,.3))return false;
  const d=230+h*170;mant={x0:me.x,y0:me.y,z0:me.z,x1:X,y1:top+.02,z1:Z2,t:now(),d,dx,dz};me.vx=me.vy=me.vz=0;me.q=0;slideT=0;loadT=0;swapT=now()+d;nextShot=Math.max(nextShot,now()+d);wantAim=mouse&&opt.hold?wantAim:false;say('land',.22);return true}
 const jump=()=>{if(me.dead||ended&&RE)return skipCam();if(climb())return;if(me.ground&&!me.dead&&now()>=introT){me.q=0;slideT=0;me.vy=7.3}};
