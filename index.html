@@ -307,7 +307,8 @@ function fade(t,dt){if(HI.on)HI.fade(t,dt);for(const q of holes.a)if(q.on&&t-q.t
  for(const q of streaks.a)if(q.on){const k=(t-q.t)/90;if(k>1)q.on=q.m.visible=false;else q.m.material.opacity=.75*(1-k)}for(const q of sparks.a)if(q.on){const k=(t-q.t)/260;if(k>1)q.on=q.m.visible=false;else q.m.scale.setScalar(1-k)}}
 
 /* ---------- sound ---------- */
-let gfxNew=false;const opt={fovS:72,sens:1,sensA:1,vol:.8,diff:1,gfx:0,hold:true,auto:false,fpsOn:true,mapS:2,voice:true,music:true,kcam:true};try{Object.assign(opt,JSON.parse(localStorage.getItem('yardOpt')||'{}'))}catch{}
+let gfxNew=false;const opt={fovS:72,sens:1,sensA:1,vol:.8,diff:1,gfx:0,hold:true,auto:false,fpsOn:true,mapS:2,voice:true,music:true,kcam:true};try{const q=JSON.parse(localStorage.getItem('yardOpt')||'{}');for(const k in opt)if(typeof q[k]===typeof opt[k])opt[k]=q[k]}catch{}// only settings this version knows, so an older save can never stop the game from loading
+
 for(const k in opt){const e=$(k),c=e.type==='checkbox';if(c)e.checked=!!opt[k];else e.value=opt[k];e.oninput=()=>{opt[k]=c?e.checked:+e.value;try{localStorage.setItem('yardOpt',JSON.stringify(opt))}catch{}$('fps').hidden=!opt.fpsOn;if(k==='gfx')gfxNew=true;if(k==='mapS')sizeMap()}}$('fps').hidden=!opt.fpsOn;
 let ac=null,noise;function wake(){if(!ac)try{ac=new(window.AudioContext||webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd(2)-1}catch{}ac?.resume?.().catch(()=>{});clipsIn()}
 let out=null,ear=null;const bus=()=>{if(!out){out=ac.createGain();ear=ac.createBiquadFilter();ear.type='lowpass';ear.frequency.value=2e4;const c=ac.createDynamicsCompressor();c.threshold.value=-12;c.knee.value=8;c.ratio.value=6;c.attack.value=.002;c.release.value=.16;out.connect(ear).connect(c).connect(ac.destination)}out.gain.value=opt.vol;return out};
