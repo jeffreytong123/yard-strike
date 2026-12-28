@@ -2,6 +2,7 @@
 
 - Soldiers and their run and walk motion: Microsoft Rocketbox Avatar Library (Military_Male_03), changed: recoloured, simplified, re-posed. MIT licence, below.
 - Sky: "Spruit Sunrise", Poly Haven, CC0 (public domain).
+- Close-up surface detail (det_*.webp and part of wall_c.webp): "White Plaster 02", "Clay Plaster", "Smooth Concrete Floor", "White Oak Veneer", Poly Haven, CC0 (public domain), changed.
 - Gun, reload and explosion sounds: The Free Firearm Sound Library (Still North Media), CC0 (public domain), edited.
 - Footsteps and bullet impacts: "Impact Sounds" by Kenney (kenney.nl), CC0 (public domain).
 - Gun models, map, surfaces, baked light and the other sounds: made for this game.
