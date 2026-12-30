@@ -2,6 +2,8 @@
 
 - Soldiers and their run and walk motion: Microsoft Rocketbox Avatar Library (Military_Male_03), changed: recoloured, simplified, re-posed. MIT licence, below.
 - Sky: "Spruit Sunrise", Poly Haven, CC0 (public domain). Clouds added for this game.
+- Wooden crates (plank_*.webp): "Hinoki Planks" and "Weathered Brown Planks", Poly Haven, CC0 (public domain), changed.
+- House walls (plas_*.webp): "Red Plaster Weathered", Poly Haven, CC0 (public domain), changed.
 - Concrete walls (conc_*.webp): "Concrete Wall 007", Poly Haven, CC0 (public domain), changed.
 - Close-up surface detail (det_*.webp and part of wall_c.webp): "White Plaster 02", "Clay Plaster", "Smooth Concrete Floor", "White Oak Veneer", Poly Haven, CC0 (public domain), changed.
 - Gun, reload and explosion sounds: The Free Firearm Sound Library (Still North Media), CC0 (public domain), edited.
